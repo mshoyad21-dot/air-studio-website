@@ -7,7 +7,7 @@ import { generateWithFallback } from "./openrouter.js";
 // Firebase Auth-এর সাইন-ইন helper পেজগুলো নিজের ডোমেইনে reverse-proxy করি।
 // এতে authDomain == app origin হয়ে যায়, ফলে Chrome/Safari-এর third-party
 // storage block আর লগইন ভাঙতে পারে না।
-const FIREBASE_AUTH_HOST = "air-studio-website.firebaseapp.com";
+const FIREBASE_AUTH_HOST = "flutter-ai-playground-dd998.firebaseapp.com";
 const PROXY_HEADER_ALLOWLIST = [
   "content-type",
   "accept",

@@ -360,12 +360,54 @@
 
   <!-- Login Prompt Modal -->
   <div id="loginPromptModal" class="modal-overlay hidden">
-    <div class="modal-card glass-panel small-modal">
-      <h3>Google দিয়ে লগইন করুন</h3>
-      <p class="muted">চ্যাট শুরু করতে এবং ফ্রি এআই মডেল ব্যবহার করতে আপনার Google অ্যাকাউন্ট দিয়ে সাইন ইন করুন।</p>
-      <div class="modal-actions">
-        <button id="modalGoogleLoginBtn" class="google-btn large">Sign in with Google</button>
-        <button id="closeLoginModal" class="pill-action">পরে</button>
+    <div class="auth-card-modal">
+
+      <div class="loading-overlay" id="loadingOverlay">লোড হচ্ছে...</div>
+
+      <div class="card" id="authCard">
+        <button type="button" class="modal-close-x" id="closeLoginModal" title="বন্ধ করুন">✕</button>
+        <div class="logo">🔐</div>
+        <h1>স্বাগতম</h1>
+        <p class="sub">চালিয়ে যেতে লগইন করুন</p>
+
+        <div class="error-msg" id="errorMsg"></div>
+        <div class="success-msg" id="successMsg"></div>
+
+        <button class="google-btn-lg" id="modalGoogleLoginBtn">
+          <svg width="20" height="20" viewBox="0 0 48 48">
+            <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3c-1.6 4.7-6.1 8-11.3 8-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.6 6 29.6 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.2-.1-2.3-.4-3.5z"/>
+            <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.5 15.1 18.9 12 24 12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.6 6 29.6 4 24 4 16 4 9.1 8.6 6.3 14.7z"/>
+            <path fill="#4CAF50" d="M24 44c5.5 0 10.4-1.9 14.1-5.1l-6.5-5.3C29.6 35.6 27 36.5 24 36.5c-5.2 0-9.6-3.3-11.3-8l-6.6 5.1C9.1 39.4 16 44 24 44z"/>
+            <path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.3-2.2 4.3-4.1 5.7l6.5 5.3C40.9 36.6 44 31 44 24c0-1.2-.1-2.3-.4-3.5z"/>
+          </svg>
+          গুগল দিয়ে লগইন করুন
+        </button>
+
+        <div class="divider"><span>অথবা</span></div>
+
+        <form id="emailForm">
+          <div class="form-group">
+            <label>ইমেইল</label>
+            <input type="email" id="emailInput" placeholder="you@example.com" required>
+          </div>
+          <div class="form-group">
+            <label>পাসওয়ার্ড</label>
+            <input type="password" id="passwordInput" placeholder="••••••••" required minlength="6">
+          </div>
+          <div class="forgot-link" id="forgotLink">পাসওয়ার্ড ভুলে গেছেন?</div>
+          <button type="submit" class="btn-primary-auth" id="submitBtn">লগইন করুন</button>
+        </form>
+
+        <div class="toggle-mode" id="toggleMode">অ্যাকাউন্ট নেই? নতুন একাউন্ট তৈরি করুন</div>
+      </div>
+
+      <div class="card dashboard" id="dashboardCard">
+        <img id="dashUserAvatar" class="avatar" style="display:none;" alt="avatar">
+        <div id="avatarFallback" class="avatar-fallback" style="display:none;"></div>
+        <div class="user-name" id="dashUserName"></div>
+        <div class="user-email" id="dashUserEmail"></div>
+        <button class="logout-btn-auth" id="dashLogoutBtn">লগ আউট</button>
+        <button class="btn-primary-auth" id="continueBtn" style="margin-top:10px;">চ্যাটে ফিরে যান →</button>
       </div>
     </div>
   </div>

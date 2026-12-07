@@ -1,4 +1,4 @@
-import { loginWithGoogle, logoutUser, subscribeAuth, processRedirectResult } from "./firebase-auth.js";
+import { loginWithGoogle, loginWithEmail, signupWithEmail, sendResetEmail, logoutUser, subscribeAuth, translateError } from "./firebase-auth.js";
 import { renderMarkdown } from "./markdown.js";
 import { startSpeechRecognition, speakText } from "./voice.js";
 
@@ -75,92 +75,181 @@ systemPromptInput.oninput = (e) => {
   localStorage.setItem("airstudio_sysprompt", customSystemPrompt);
 };
 
-// Auth
-const LOGIN_LABELS = ["লগইন", "Log in"];
+// ===== Auth (user's HTML login system) =====
+const authCard = document.getElementById("authCard");
+const dashboardCard = document.getElementById("dashboardCard");
+const errorMsg = document.getElementById("errorMsg");
+const successMsg = document.getElementById("successMsg");
+const loadingOverlay = document.getElementById("loadingOverlay");
+const emailForm = document.getElementById("emailForm");
+const emailInput = document.getElementById("emailInput");
+const passwordInput = document.getElementById("passwordInput");
+const submitBtn = document.getElementById("submitBtn");
+const toggleMode = document.getElementById("toggleMode");
+const forgotLink = document.getElementById("forgotLink");
+const dashLogoutBtn = document.getElementById("dashLogoutBtn");
+const continueBtn = document.getElementById("continueBtn");
 
-function setLoginBusy(busy) {
-  [googleLoginBtn, modalGoogleLoginBtn].forEach((btn) => {
-    if (!btn) return;
-    btn.disabled = busy;
-    const span = btn.querySelector("span");
-    if (span) {
-      if (busy) {
-        if (!span.dataset.original) span.dataset.original = span.textContent;
-        span.textContent = "অপেক্ষা করুন…";
-      } else if (span.dataset.original) {
-        span.textContent = span.dataset.original;
-      }
-    }
-  });
+let isSignUpMode = false;
+
+function showError(msg) {
+  errorMsg.textContent = msg;
+  errorMsg.style.display = "block";
+  successMsg.style.display = "none";
 }
 
-function loginErrorMessage(err) {
-  const code = (err && err.code) || "";
-  if (code === "auth/unauthorized-domain")
-    return "এই ডোমেইনটি Firebase-এ অনুমোদিত নয়। Firebase Console → Authentication → Settings → Authorized domains-এ " + location.hostname + " যোগ করুন।";
-  if (code === "auth/operation-not-allowed")
-    return "Google সাইন-ইন চালু নেই। Firebase Console → Authentication → Sign-in method → Google → Enable করুন।";
-  if (code === "auth/popup-blocked")
-    return "ব্রাউজার পপআপ আটকে দিয়েছে। পপআপ allow করে আবার চেষ্টা করুন।";
-  if (code === "auth/popup-closed-by-user")
-    return "লগইন উইন্ডো বন্ধ হয়ে গেছে। আবার চেষ্টা করুন।";
-  if (code === "auth/network-request-failed")
-    return "নেটওয়ার্ক সমস্যা। ইন্টারনেট চেক করে আবার চেষ্টা করুন।";
-  if (code === "auth/too-many-requests")
-    return "অনেকবার চেষ্টা হয়েছে, কিছুক্ষণ পরে আবার চেষ্টা করুন।";
-  return (err && err.message) || "অজানা সমস্যা";
+function showSuccess(msg) {
+  successMsg.textContent = msg;
+  successMsg.style.display = "block";
+  errorMsg.style.display = "none";
 }
 
-async function handleLogin() {
-  setLoginBusy(true);
+function clearMessages() {
+  errorMsg.style.display = "none";
+  successMsg.style.display = "none";
+}
+
+function setLoading(isLoading) {
+  loadingOverlay.style.display = isLoading ? "flex" : "none";
+}
+
+// আপনার HTML-এর ট্রান্সলেশন ম্যাপ
+function translateAuthError(code) {
+  return translateError(code);
+}
+
+// গুগল লগইন
+async function handleGoogleLogin() {
+  clearMessages();
+  setLoading(true);
   try {
     await loginWithGoogle();
-    // redirect হলে পেজ রিলোড হবে — নিচের কোড চললেও ক্ষতি নেই
-    loginPromptModal.classList.add("hidden");
   } catch (err) {
-    console.error("Login error:", err);
-    alert("লগইন করতে সমস্যা হয়েছে: " + loginErrorMessage(err));
+    showError(translateAuthError(err.code));
   } finally {
-    setLoginBusy(false);
+    setLoading(false);
   }
 }
-googleLoginBtn.onclick = handleLogin;
-modalGoogleLoginBtn.onclick = handleLogin;
+googleLoginBtn.onclick = handleGoogleLogin;
+modalGoogleLoginBtn.onclick = handleGoogleLogin;
+
+// ইমেইল/পাসওয়ার্ড ফর্ম সাবমিট
+emailForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  clearMessages();
+  const email = emailInput.value.trim();
+  const password = passwordInput.value;
+  setLoading(true);
+  try {
+    if (isSignUpMode) {
+      await signupWithEmail(email, password);
+    } else {
+      await loginWithEmail(email, password);
+    }
+  } catch (err) {
+    showError(translateAuthError(err.code));
+  } finally {
+    setLoading(false);
+  }
+});
+
+// সাইনআপ/লগইন মোড টগল
+toggleMode.addEventListener("click", () => {
+  isSignUpMode = !isSignUpMode;
+  clearMessages();
+  if (isSignUpMode) {
+    submitBtn.textContent = "অ্যাকাউন্ট তৈরি করুন";
+    toggleMode.textContent = "আগে থেকেই অ্যাকাউন্ট আছে? লগইন করুন";
+  } else {
+    submitBtn.textContent = "লগইন করুন";
+    toggleMode.textContent = "অ্যাকাউন্ট নেই? নতুন একাউন্ট তৈরি করুন";
+  }
+});
+
+// পাসওয়ার্ড রিসেট
+forgotLink.addEventListener("click", async () => {
+  clearMessages();
+  const email = emailInput.value.trim();
+  if (!email) {
+    showError("প্রথমে আপনার ইমেইল ঠিকানা লিখুন।");
+    return;
+  }
+  setLoading(true);
+  try {
+    await sendResetEmail(email);
+    showSuccess("পাসওয়ার্ড রিসেট লিংক আপনার ইমেইলে পাঠানো হয়েছে।");
+  } catch (err) {
+    showError(translateAuthError(err.code));
+  } finally {
+    setLoading(false);
+  }
+});
+
+// লগ আউট (ড্যাশবোর্ডের ভেতরে)
+dashLogoutBtn.addEventListener("click", async () => {
+  setLoading(true);
+  try {
+    await logoutUser();
+  } catch (err) {
+    showError(translateAuthError(err.code));
+  } finally {
+    setLoading(false);
+  }
+});
+
+// চ্যাটে ফিরে যান
+continueBtn.addEventListener("click", () => {
+  loginPromptModal.classList.add("hidden");
+});
+
 logoutBtn.onclick = () => logoutUser();
 document.getElementById("closeLoginModal").onclick = () => loginPromptModal.classList.add("hidden");
 
-// Redirect থেকে ফিরে আসার ফলাফল (মোবাইলে মূল লগইন পথ)
-processRedirectResult()
-  .then((user) => {
-    if (user) {
-      loginPromptModal.classList.add("hidden");
-    }
-  })
-  .catch((err) => {
-    // getRedirectResult-এ এরর হলেই আগের মতোই normal state-এ থাকি
-    console.warn("Redirect processing failed:", err);
-    if (err && err.code === "auth/unauthorized-domain") {
-      alert(loginErrorMessage(err));
-    }
-  });
-
-let authResolvedOnce = false;
-const authArea = document.getElementById("authArea");
+// লগইন অবস্থা পর্যবেক্ষণ
 subscribeAuth((user) => {
   currentUser = user;
-  authArea.classList.add("auth-ready");
   if (user) {
-    googleLoginBtn.classList.add("hidden");
-    userProfileChip.classList.remove("hidden");
-    userAvatar.src = user.photoURL || "";
-    userName.textContent = user.displayName || user.email;
+    authCard.style.display = "none";
+    dashboardCard.style.display = "block";
+    document.getElementById("dashUserName").textContent = user.displayName || "ব্যবহারকারী";
+    document.getElementById("dashUserEmail").textContent = user.email || "";
+    const avatarImg = document.getElementById("dashUserAvatar");
+    const avatarFallback = document.getElementById("avatarFallback");
+    if (user.photoURL) {
+      avatarImg.src = user.photoURL;
+      avatarImg.style.display = "block";
+      avatarFallback.style.display = "none";
+    } else {
+      avatarImg.style.display = "none";
+      avatarFallback.style.display = "flex";
+      const initial = (user.displayName || user.email || "U").charAt(0).toUpperCase();
+      avatarFallback.textContent = initial;
+    }
+    addUserChip(user);
     loginPromptModal.classList.add("hidden");
   } else {
-    googleLoginBtn.classList.remove("hidden");
-    userProfileChip.classList.add("hidden");
+    authCard.style.display = "block";
+    dashboardCard.style.display = "none";
+    emailInput.value = "";
+passwordInput.value = "";
+    clearMessages();
+    removeUserChip();
   }
-  authResolvedOnce = true;
+  const area = document.getElementById("authArea");
+  if (area) area.classList.add("auth-ready");
 });
+
+function addUserChip(user) {
+  googleLoginBtn.classList.add("hidden");
+  userProfileChip.classList.remove("hidden");
+  userAvatar.src = user.photoURL || "";
+  userName.textContent = user.displayName || user.email || "";
+}
+
+function removeUserChip() {
+  googleLoginBtn.classList.remove("hidden");
+  userProfileChip.classList.add("hidden");
+}
 
 // Models
 async function loadModels() {

@@ -1,6 +1,6 @@
 // Firebase ID Token Verifier using Web Crypto API (Zero Dependencies)
 
-const FIREBASE_PROJECT_ID = "air-studio-website";
+const FIREBASE_PROJECT_ID = "flutter-ai-playground-dd998";
 const JWKS_URL = "https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com";
 
 let cachedJwks = null;
