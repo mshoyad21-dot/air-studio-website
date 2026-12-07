@@ -1,4 +1,4 @@
-import { loginWithGoogle, logoutUser, subscribeAuth } from "./firebase-auth.js";
+import { loginWithGoogle, logoutUser, subscribeAuth, processRedirectResult } from "./firebase-auth.js";
 import { renderMarkdown } from "./markdown.js";
 import { startSpeechRecognition, speakText } from "./voice.js";
 
@@ -76,12 +76,52 @@ systemPromptInput.oninput = (e) => {
 };
 
 // Auth
+const LOGIN_LABELS = ["লগইন", "Log in"];
+
+function setLoginBusy(busy) {
+  [googleLoginBtn, modalGoogleLoginBtn].forEach((btn) => {
+    if (!btn) return;
+    btn.disabled = busy;
+    const span = btn.querySelector("span");
+    if (span) {
+      if (busy) {
+        if (!span.dataset.original) span.dataset.original = span.textContent;
+        span.textContent = "অপেক্ষা করুন…";
+      } else if (span.dataset.original) {
+        span.textContent = span.dataset.original;
+      }
+    }
+  });
+}
+
+function loginErrorMessage(err) {
+  const code = (err && err.code) || "";
+  if (code === "auth/unauthorized-domain")
+    return "এই ডোমেইনটি Firebase-এ অনুমোদিত নয়। Firebase Console → Authentication → Settings → Authorized domains-এ " + location.hostname + " যোগ করুন।";
+  if (code === "auth/operation-not-allowed")
+    return "Google সাইন-ইন চালু নেই। Firebase Console → Authentication → Sign-in method → Google → Enable করুন।";
+  if (code === "auth/popup-blocked")
+    return "ব্রাউজার পপআপ আটকে দিয়েছে। পপআপ allow করে আবার চেষ্টা করুন।";
+  if (code === "auth/popup-closed-by-user")
+    return "লগইন উইন্ডো বন্ধ হয়ে গেছে। আবার চেষ্টা করুন।";
+  if (code === "auth/network-request-failed")
+    return "নেটওয়ার্ক সমস্যা। ইন্টারনেট চেক করে আবার চেষ্টা করুন।";
+  if (code === "auth/too-many-requests")
+    return "অনেকবার চেষ্টা হয়েছে, কিছুক্ষণ পরে আবার চেষ্টা করুন।";
+  return (err && err.message) || "অজানা সমস্যা";
+}
+
 async function handleLogin() {
+  setLoginBusy(true);
   try {
     await loginWithGoogle();
+    // redirect হলে পেজ রিলোড হবে — নিচের কোড চললেও ক্ষতি নেই
     loginPromptModal.classList.add("hidden");
   } catch (err) {
-    alert("লগইন করতে সমস্যা হয়েছে: " + err.message);
+    console.error("Login error:", err);
+    alert("লগইন করতে সমস্যা হয়েছে: " + loginErrorMessage(err));
+  } finally {
+    setLoginBusy(false);
   }
 }
 googleLoginBtn.onclick = handleLogin;
@@ -89,17 +129,37 @@ modalGoogleLoginBtn.onclick = handleLogin;
 logoutBtn.onclick = () => logoutUser();
 document.getElementById("closeLoginModal").onclick = () => loginPromptModal.classList.add("hidden");
 
+// Redirect থেকে ফিরে আসার ফলাফল (মোবাইলে মূল লগইন পথ)
+processRedirectResult()
+  .then((user) => {
+    if (user) {
+      loginPromptModal.classList.add("hidden");
+    }
+  })
+  .catch((err) => {
+    // getRedirectResult-এ এরর হলেই আগের মতোই normal state-এ থাকি
+    console.warn("Redirect processing failed:", err);
+    if (err && err.code === "auth/unauthorized-domain") {
+      alert(loginErrorMessage(err));
+    }
+  });
+
+let authResolvedOnce = false;
+const authArea = document.getElementById("authArea");
 subscribeAuth((user) => {
   currentUser = user;
+  authArea.classList.add("auth-ready");
   if (user) {
     googleLoginBtn.classList.add("hidden");
     userProfileChip.classList.remove("hidden");
     userAvatar.src = user.photoURL || "";
     userName.textContent = user.displayName || user.email;
+    loginPromptModal.classList.add("hidden");
   } else {
     googleLoginBtn.classList.remove("hidden");
     userProfileChip.classList.add("hidden");
   }
+  authResolvedOnce = true;
 });
 
 // Models
