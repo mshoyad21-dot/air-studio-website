@@ -1,0 +1,10 @@
+{
+  "name": "air-studio-website",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Air Studio \u2014 Multi-Model AI Web Assistant (OpenRouter + Firebase Auth + Cloudflare Workers)",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  }
+}

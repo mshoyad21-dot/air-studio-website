@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Air Studio — Smart AI Assistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/variables.css" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body data-theme="light">
+  <div class="bg-orb orb-1"></div>
+  <div class="bg-orb orb-2"></div>
+  <div class="bg-orb orb-3"></div>
+
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="top-header glass-panel">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 40 40" fill="none">
+            <defs>
+              <linearGradient id="sparkGrad" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#38BDF8" />
+                <stop offset="50%" stop-color="#6366F1" />
+                <stop offset="100%" stop-color="#EC4899" />
+              </linearGradient>
+            </defs>
+            <rect width="40" height="40" rx="13" fill="url(#sparkGrad)" />
+            <path d="M20 7.5L23.2 16.8L32.5 20L23.2 23.2L20 32.5L16.8 23.2L7.5 20L16.8 16.8L20 7.5Z" fill="#FFFFFF" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>Air Studio</h1>
+          <p>Your Smart AI Assistant</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="statusBellBtn" class="circle-btn relative" title="সিস্টেম স্ট্যাটাস ও অটো-সুইচ">
+          <span class="notif-dot"></span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+          </svg>
+        </button>
+
+        <button id="themeToggleBtn" class="circle-btn" title="থিম পরিবর্তন করুন" aria-label="Toggle Theme">
+          <svg id="moonIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+          <svg id="sunIcon" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="5"/>
+            <line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+            <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+          </svg>
+        </button>
+
+        <div id="authArea">
+          <button id="googleLoginBtn" class="google-btn">
+            <svg viewBox="0 0 24 24" width="17" height="17">
+              <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+              <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
+              <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
+              <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
+            </svg>
+            <span>লগইন</span>
+          </button>
+
+          <div id="userProfileChip" class="user-chip hidden">
+            <img id="userAvatar" src="" alt="User" />
+            <span id="userName" class="hide-sm"></span>
+            <button id="logoutBtn" class="logout-x" title="লগআউট">✕</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Views -->
+    <main class="main-content">
+      <!-- HOME / CHAT TAB -->
+      <section id="tab-home" class="tab-view active">
+        <!-- Hero Banner -->
+        <div id="heroSection" class="hero-card glass-panel">
+          <div class="hero-left">
+            <div class="hero-greeting">Hello! <span class="wave">👋</span></div>
+            <h2 class="hero-title">How can I help you <span>today?</span></h2>
+            <p class="hero-sub">Chat • Create • Explore with the Power of AI</p>
+            <button type="button" id="heroModelBadge" class="powered-pill">
+              <span class="bolt">⚡</span>
+              <span>Powered by Auto-Switch AI Models</span>
+              <span class="arrow">›</span>
+            </button>
+          </div>
+          <div class="hero-right" aria-hidden="true">
+            <svg class="ai-mascot" viewBox="0 0 190 190" fill="none">
+              <defs>
+                <radialGradient id="orbGlow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.6"/>
+                  <stop offset="100%" stop-color="#6366F1" stop-opacity="0"/>
+                </radialGradient>
+                <linearGradient id="botBody" x1="40" y1="30" x2="150" y2="160" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#FFFFFF"/>
+                  <stop offset="100%" stop-color="#DBEAFE"/>
+                </linearGradient>
+                <linearGradient id="visorGrad" x1="55" y1="55" x2="135" y2="100" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#0B1120"/>
+                  <stop offset="100%" stop-color="#1E3A8A"/>
+                </linearGradient>
+                <linearGradient id="ringGrad" x1="20" y1="120" x2="170" y2="140" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#38BDF8"/>
+                  <stop offset="50%" stop-color="#818CF8"/>
+                  <stop offset="100%" stop-color="#EC4899"/>
+                </linearGradient>
+              </defs>
+              <circle cx="95" cy="95" r="88" fill="url(#orbGlow)"/>
+              <line x1="70" y1="30" x2="70" y2="44" stroke="#60A5FA" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="70" cy="27" r="4.5" fill="#38BDF8"/>
+              <line x1="120" y1="30" x2="120" y2="44" stroke="#60A5FA" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="120" cy="27" r="4.5" fill="#A855F7"/>
+              <ellipse cx="95" cy="134" rx="64" ry="18" stroke="url(#ringGrad)" stroke-width="3" stroke-opacity="0.7"/>
+              <ellipse cx="95" cy="134" rx="48" ry="12" stroke="#38BDF8" stroke-width="2" stroke-opacity="0.5"/>
+              <rect x="49" y="42" width="92" height="72" rx="30" fill="url(#botBody)" stroke="#93C5FD" stroke-width="2.2"/>
+              <rect x="61" y="57" width="68" height="40" rx="18" fill="url(#visorGrad)"/>
+              <path d="M74 75 Q80 68 86 75" stroke="#38BDF8" stroke-width="3.5" stroke-linecap="round"/>
+              <path d="M104 75 Q110 68 116 75" stroke="#38BDF8" stroke-width="3.5" stroke-linecap="round"/>
+              <path d="M88 85 Q95 90 102 85" stroke="#38BDF8" stroke-width="2.6" stroke-linecap="round"/>
+              <circle cx="95" cy="130" r="24" fill="#0EA5E9" stroke="#E0F2FE" stroke-width="3.5"/>
+              <text x="95" y="136" text-anchor="middle" fill="#FFFFFF" font-size="17" font-weight="800" font-family="Inter, sans-serif">AI</text>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Active Chat Header Bar (shown when chatting) -->
+        <div id="activeChatBar" class="active-chat-bar glass-panel hidden">
+          <div class="acb-left">
+            <span class="dot-live"></span>
+            <span id="activeModelLabel">Gemma 4 31B IT</span>
+          </div>
+          <div class="acb-actions">
+            <button id="exportChatBtn" class="mini-btn" title="চ্যাট ডাউনলোড করুন">⬇ Export</button>
+            <button id="resetChatBtn" class="mini-btn" title="নতুন চ্যাট">+ New</button>
+          </div>
+        </div>
+
+        <!-- Chat Messages -->
+        <div id="chatMessages" class="chat-messages hidden"></div>
+
+        <!-- Input Bar -->
+        <form id="chatForm" class="chat-input-wrap glass-panel">
+          <label for="fileAttachInput" class="attach-btn" title="টেক্সট বা কোড ফাইল যুক্ত করুন">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/>
+            </svg>
+            <input id="fileAttachInput" type="file" accept=".txt,.md,.json,.csv,.js,.py,.html,.css" hidden />
+          </label>
+          <input id="chatInput" type="text" placeholder="Ask anything... (বাংলা বা ইংরেজিতে লিখুন)" autocomplete="off" />
+          <button type="button" id="voiceInputBtn" class="mic-btn" title="ভয়েস ইনপুট">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+              <line x1="12" y1="19" x2="12" y2="23"/>
+            </svg>
+          </button>
+          <button type="submit" id="sendBtn" class="send-btn" aria-label="Send">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <line x1="22" y1="2" x2="11" y2="13"/>
+              <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+            </svg>
+          </button>
+        </form>
+
+        <div id="attachedFilePill" class="attached-pill hidden">
+          <span id="attachedFileName"></span>
+          <button type="button" id="removeAttachedBtn">✕</button>
+        </div>
+
+        <!-- 4 Quick Action Cards -->
+        <div id="quickActionsGrid" class="quick-grid">
+          <button type="button" class="quick-card glass-panel" id="qaNewChat">
+            <div class="qa-icon">💬</div>
+            <div class="qa-title">New Chat</div>
+            <div class="qa-desc">নতুন চ্যাট শুরু</div>
+          </button>
+          <button type="button" class="quick-card glass-panel" id="qaReasoning">
+            <div class="qa-icon">🧠</div>
+            <div class="qa-title">Deep Logic</div>
+            <div class="qa-desc">রিজনিং ও কোড</div>
+          </button>
+          <button type="button" class="quick-card glass-panel" id="qaAnalyzeFile">
+            <div class="qa-icon">📄</div>
+            <div class="qa-title">Analyze File</div>
+            <div class="qa-desc">ফাইল আপলোড</div>
+          </button>
+          <button type="button" class="quick-card glass-panel" id="qaVoice">
+            <div class="qa-icon">🎙️</div>
+            <div class="qa-title">Voice Chat</div>
+            <div class="qa-desc">কথা বলে চ্যাট</div>
+          </button>
+        </div>
+
+        <!-- Choose AI Model Strip -->
+        <div class="model-strip glass-panel">
+          <div class="model-strip-head">
+            <div class="ms-title">
+              <span>✦</span> Choose AI Model
+            </div>
+            <button type="button" id="viewAllModelsBtn" class="view-all-btn">View All →</button>
+          </div>
+          <div id="quickModelPills" class="model-pills"></div>
+        </div>
+
+        <!-- Pro Highlight Banner -->
+        <div id="proBanner" class="pro-banner">
+          <div class="pro-banner-content">
+            <span class="crown-icon">👑</span>
+            <div>
+              <strong>Smart Auto-Fallback Engine</strong>
+              <p>একটি মডেলের লিমিট শেষ হলেই স্বয়ংক্রিয়ভাবে অন্য ফ্রি মডেলে সুইচ হবে</p>
+            </div>
+          </div>
+          <button type="button" id="openModelsFromBanner" class="pro-cta">সব মডেল দেখুন</button>
+        </div>
+      </section>
+
+      <!-- HISTORY TAB -->
+      <section id="tab-history" class="tab-view">
+        <div class="section-card glass-panel">
+          <div class="section-head">
+            <h2>চ্যাট হিস্ট্রি</h2>
+            <button id="clearHistoryBtn" class="danger-link">সব মুছুন</button>
+          </div>
+          <div id="historyList" class="history-list"></div>
+        </div>
+      </section>
+
+      <!-- TOOLS TAB -->
+      <section id="tab-tools" class="tab-view">
+        <div class="section-card glass-panel">
+          <h2>রেডি প্রম্পট ও এআই টুলস</h2>
+          <p class="muted">যেকোনো একটি টুলে ক্লিক করলেই চ্যাট ইনপুটে প্রম্পট বসে যাবে:</p>
+          <div class="tools-grid">
+            <button class="tool-item" data-prompt="আমাকে একটি প্রফেশনাল ইমেইল লিখে দাও যার বিষয় হবে: ">
+              <strong>✉️ ইমেইল রাইটার</strong>
+              <span>অফিশিয়াল বা বিজনেস ইমেইল</span>
+            </button>
+            <button class="tool-item" data-prompt="নিচের লেখাটি সহজ ও প্রাঞ্জল বাংলায় অনুবাদ করে মূল পয়েন্টগুলো বলো: ">
+              <strong>🌐 অনুবাদ ও সামারি</strong>
+              <span>ইংরেজি থেকে বাংলা সারসংক্ষেপ</span>
+            </button>
+            <button class="tool-item" data-prompt="এই কোডটির ভুল খুঁজে বের করে অপটিমাইজ করে দাও: ">
+              <strong>💻 কোড ডিবাগার</strong>
+              <span>JS, Python, HTML ফিক্সিং</span>
+            </button>
+            <button class="tool-item" data-prompt="একটি ইউটিউব ভিডিওর জন্য আকর্ষণীয় হুক, স্ক্রিপ্ট ও টাইটেল দাও, বিষয়: ">
+              <strong>🎬 কন্টেন্ট স্ক্রিপ্ট</strong>
+              <span>ইউটিউব ও সোশ্যাল মিডিয়া</span>
+            </button>
+            <button class="tool-item" data-prompt="এই বিষয়টি একজন নতুন শিক্ষার্থীর মতো করে সহজ উদাহরণ দিয়ে বুঝিয়ে দাও: ">
+              <strong>📚 স্টাডি টিউটর</strong>
+              <span>সহজ ভাষায় যেকোনো বিষয়</span>
+            </button>
+            <button class="tool-item" data-prompt="নিচের দুটি অপশনের সুবিধা-অসুবিধা তুলনা করে সেরা সিদ্ধান্তটি বলো: ">
+              <strong>⚖️ ডিসিশন মেকার</strong>
+              <span>তুলনামূলক বিশ্লেষণ ও পরামর্শ</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SETTINGS TAB -->
+      <section id="tab-settings" class="tab-view">
+        <div class="section-card glass-panel">
+          <h2>সেটিংস ও কাস্টমাইজেশন</h2>
+          <div class="setting-row">
+            <div>
+              <strong>অটো-মডেল সুইচ (Auto-Fallback)</strong>
+              <p class="muted">একটি মডেলের লিমিট শেষ হলে স্বয়ংক্রিয়ভাবে অন্য ফ্রি মডেলে সুইচ করবে।</p>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="autoFallbackToggle" checked />
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="setting-row">
+            <div>
+              <strong>ডার্ক মোড (Dark Theme)</strong>
+              <p class="muted">রাতের ব্যবহারের জন্য ডার্ক থিম চালু করুন।</p>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="darkModeToggle" />
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="setting-row">
+            <div>
+              <strong>ভয়েস ইনপুট ভাষা</strong>
+              <p class="muted">মাইক্রোফোন দিয়ে কথা বলার ভাষা বেছে নিন।</p>
+            </div>
+            <select id="voiceLangSelect" class="select-pill">
+              <option value="bn-BD">বাংলা (bn-BD)</option>
+              <option value="en-US">English (en-US)</option>
+            </select>
+          </div>
+          <div class="setting-row col">
+            <div>
+              <strong>কাস্টম সিস্টেম প্রম্পট (ঐচ্ছিক)</strong>
+              <p class="muted">এআই সবসময় কীভাবে উত্তর দেবে তা নির্ধারণ করুন।</p>
+            </div>
+            <textarea id="systemPromptInput" class="sys-textarea" rows="3" placeholder="যেমন: তুমি একজন বন্ধুত্বপূর্ণ বাংলা এআই সহকারী। সব উত্তর সহজ ও সংক্ষিপ্তভাবে দেবে।"></textarea>
+          </div>
+          <div class="setting-row">
+            <div>
+              <strong>বর্তমান মডেল</strong>
+              <p id="settingsCurrentModel" class="muted"></p>
+            </div>
+            <button type="button" id="settingsChangeModelBtn" class="pill-action">পরিবর্তন</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav glass-panel">
+      <button class="nav-item active" data-tab="home">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+        <span>Home</span>
+      </button>
+      <button class="nav-item" data-tab="history">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        <span>History</span>
+      </button>
+      <button class="nav-item" data-tab="tools">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        <span>Tools</span>
+      </button>
+      <button class="nav-item" data-tab="settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>Settings</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- All Models Modal -->
+  <div id="modelsModal" class="modal-overlay hidden">
+    <div class="modal-card glass-panel">
+      <div class="modal-header">
+        <h3>যেকোনো AI মডেল সিলেক্ট করুন</h3>
+        <button id="closeModelsModal" class="circle-btn">✕</button>
+      </div>
+      <input id="modelSearchInput" class="modal-search" type="text" placeholder="মডেলের নাম লিখে খুঁজুন..." />
+      <div id="modelCategoryTabs" class="cat-tabs"></div>
+      <div id="allModelsList" class="all-models-list"></div>
+    </div>
+  </div>
+
+  <!-- Login Prompt Modal -->
+  <div id="loginPromptModal" class="modal-overlay hidden">
+    <div class="modal-card glass-panel small-modal">
+      <h3>Google দিয়ে লগইন করুন</h3>
+      <p class="muted">চ্যাট শুরু করতে এবং ফ্রি এআই মডেল ব্যবহার করতে আপনার Google অ্যাকাউন্ট দিয়ে সাইন ইন করুন।</p>
+      <div class="modal-actions">
+        <button id="modalGoogleLoginBtn" class="google-btn large">Sign in with Google</button>
+        <button id="closeLoginModal" class="pill-action">পরে</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>
