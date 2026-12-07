@@ -4,6 +4,68 @@ import { verifyFirebaseIdToken } from "./auth.js";
 import { MODEL_CATALOG } from "./models.js";
 import { generateWithFallback } from "./openrouter.js";
 
+// Firebase Auth-এর সাইন-ইন helper পেজগুলো নিজের ডোমেইনে reverse-proxy করি।
+// এতে authDomain == app origin হয়ে যায়, ফলে Chrome/Safari-এর third-party
+// storage block আর লগইন ভাঙতে পারে না।
+const FIREBASE_AUTH_HOST = "air-studio-website.firebaseapp.com";
+const PROXY_HEADER_ALLOWLIST = [
+  "content-type",
+  "accept",
+  "accept-language",
+  "user-agent",
+  "cookie",
+  "origin",
+  "referer",
+  "x-requested-with"
+];
+
+async function proxyFirebaseAuth(request, url) {
+  const target = new URL(`https://${FIREBASE_AUTH_HOST}${url.pathname}${url.search}`);
+
+  const headers = new Headers();
+  for (const name of PROXY_HEADER_ALLOWLIST) {
+    const value = request.headers.get(name);
+    if (value) headers.set(name, value);
+  }
+  // Origin/Referer এখন আমাদের ডোমেইনের — firebaseapp.com-এ পাঠানোর দরকার নেই
+  headers.delete("origin");
+  headers.delete("referer");
+
+  const init = {
+    method: request.method,
+    headers,
+    redirect: "manual"
+  };
+
+  if (request.method !== "GET" && request.method !== "HEAD") {
+    init.body = request.body;
+    init.duplex = "half";
+  }
+
+  const upstream = await fetch(target.toString(), init);
+
+  const responseHeaders = new Headers(upstream.headers);
+  // Set-Cookie-র Domain অ্যাট্রিবিউট আমাদের ডোমেইনে অচল — সরিয়ে দিই
+  const setCookie = responseHeaders.get("set-cookie");
+  if (setCookie) {
+    // শুধু Domain অ্যাট্রিবিউট সরাই — আমাদের ডোমেইনে সেটা অচল
+    responseHeaders.set("set-cookie", setCookie.replace(/;\s*domain=[^;]+/gi, ""));
+  }
+  // একদম Location থাকলে নিজের ডোমেইনে ফিরিয়ে আনি
+  const location = responseHeaders.get("Location");
+  if (location) {
+    responseHeaders.set("Location", location.replace(`https://${FIREBASE_AUTH_HOST}`, url.origin));
+  }
+  // বাইরের ডোমেইনে যেন cache না হয়
+  responseHeaders.delete("strict-transport-security");
+
+  return new Response(upstream.body, {
+    status: upstream.status,
+    statusText: upstream.statusText,
+    headers: responseHeaders
+  });
+}
+
 function jsonResponse(data, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
@@ -22,6 +84,15 @@ export default {
 
     if (request.method === "OPTIONS") {
       return jsonResponse({ ok: true }, 204);
+    }
+
+    // Firebase Auth সাইন-ইন helper (/_/auth/handler, iframe, callback ...)
+    if (url.pathname.startsWith("/__/auth/")) {
+      try {
+        return await proxyFirebaseAuth(request, url);
+      } catch (err) {
+        return new Response("Auth proxy error: " + err.message, { status: 502 });
+      }
     }
 
     if (url.pathname === "/api/health" && request.method === "GET") {

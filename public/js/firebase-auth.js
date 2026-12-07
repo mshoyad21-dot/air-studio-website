@@ -13,7 +13,11 @@ import {
 
 const firebaseConfig = {
   apiKey: "AIzaSyB4ZaVS_Jfz0u1XdpyonWId6_MLBPBfLjY",
-  authDomain: "air-studio-website.firebaseapp.com",
+  // নিজের ডোমেইনই authDomain — Worker-এ /__/auth/* reverse-proxy করা আছে।
+  // এতে third-party storage block লগইন ভাঙতে পারে না (Firebase-এর সুপারিশকৃত পদ্ধতি)।
+  authDomain: window.location.hostname === "localhost"
+    ? "air-studio-website.firebaseapp.com"
+    : window.location.host,
   databaseURL: "https://air-studio-website-default-rtdb.firebaseio.com",
   projectId: "air-studio-website",
   storageBucket: "air-studio-website.firebasestorage.app",
