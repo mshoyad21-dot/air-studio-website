@@ -27,7 +27,6 @@ export default {
       return new Response(null, { status: 204, headers: CORS_HEADERS });
     }
 
-    // --- Health check ---
     if (url.pathname === "/api/health" && request.method === "GET") {
       return json({
         status: "ok",
@@ -37,12 +36,10 @@ export default {
       });
     }
 
-    // --- Model catalog ---
     if (url.pathname === "/api/models" && request.method === "GET") {
       return json({ chatModels: CHAT_MODELS, allModels: MODEL_CATALOG });
     }
 
-    // --- Chat completion (requires a valid Firebase ID token) ---
     if (url.pathname === "/api/chat" && request.method === "POST") {
       try {
         const authHeader = request.headers.get("Authorization") || "";
@@ -52,10 +49,7 @@ export default {
           return json({ error: "দয়া করে প্রথমে Google দিয়ে সাইন-ইন করুন।" }, 401);
         }
 
-        const projectId = env.FIREBASE_PROJECT_ID;
-        if (!projectId) {
-          return json({ error: "সার্ভারে FIREBASE_PROJECT_ID সেট করা নেই।" }, 500);
-        }
+        const projectId = env.FIREBASE_PROJECT_ID || "air-studio-website";
 
         let user;
         try {
