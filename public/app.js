@@ -10,6 +10,13 @@ import {
   signOut,
   onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {
+  getDatabase,
+  ref,
+  set,
+  get,
+  remove
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
 // ---- Your Firebase project configuration ----
 const firebaseConfig = {
@@ -25,6 +32,7 @@ const firebaseConfig = {
 const firebaseApp = initializeApp(firebaseConfig);
 const auth = getAuth(firebaseApp);
 const googleProvider = new GoogleAuthProvider();
+const db = getDatabase(firebaseApp);
 
 // ---------------------------------------------------------------------
 // State
@@ -532,44 +540,60 @@ async function sendMessage(userText) {
 }
 
 // ---------------------------------------------------------------------
-// History (localStorage)
+// History — stored in Firebase Realtime Database under /users/{uid}/conversations
 // ---------------------------------------------------------------------
-const HISTORY_KEY = "air_studio_history";
-
-function loadHistory() {
-  try { return JSON.parse(localStorage.getItem(HISTORY_KEY)) || []; }
-  catch (_) { return []; }
+function historyRef(conversationId) {
+  const path = conversationId
+    ? `users/${state.user.uid}/conversations/${conversationId}`
+    : `users/${state.user.uid}/conversations`;
+  return ref(db, path);
 }
 
-function saveConversation() {
-  if (state.messages.length < 2) return;
-  const history = loadHistory();
+async function saveConversation() {
+  if (state.messages.length < 2 || !state.user) return;
+
   const firstUserMsg = state.messages.find((m) => m.role === "user");
   const title = firstUserMsg ? firstUserMsg.content.slice(0, 60) : "কথোপকথন";
-
-  if (state.currentConversationId) {
-    const idx = history.findIndex((h) => h.id === state.currentConversationId);
-    if (idx >= 0) {
-      history[idx].messages = state.messages;
-      history[idx].updatedAt = Date.now();
-      localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
-      return;
-    }
-  }
-
-  const id = "c_" + Date.now();
+  const id = state.currentConversationId || "c_" + Date.now();
   state.currentConversationId = id;
-  history.unshift({ id, title, messages: state.messages, updatedAt: Date.now() });
-  localStorage.setItem(HISTORY_KEY, JSON.stringify(history.slice(0, 50)));
+
+  try {
+    await set(historyRef(id), {
+      title,
+      messages: state.messages,
+      updatedAt: Date.now()
+    });
+  } catch (err) {
+    toast("হিস্ট্রি Firebase-এ সেভ করা যায়নি।");
+  }
 }
 
-function renderHistory() {
-  const history = loadHistory();
+async function renderHistory() {
+  if (!state.user) {
+    el.historyList.innerHTML = `<p class="view-sub">ইতিহাস দেখতে প্রথমে Google দিয়ে সাইন-ইন করুন।</p>`;
+    return;
+  }
+
+  el.historyList.innerHTML = `<p class="view-sub">লোড হচ্ছে...</p>`;
+
+  let history = [];
+  try {
+    const snap = await get(historyRef());
+    const val = snap.exists() ? snap.val() : {};
+    history = Object.entries(val)
+      .map(([id, data]) => ({ id, ...data }))
+      .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+  } catch (err) {
+    el.historyList.innerHTML = `<p class="view-sub">হিস্ট্রি লোড করতে সমস্যা হয়েছে। (${err.message})</p>`;
+    return;
+  }
+
   el.historyList.innerHTML = "";
   if (!history.length) {
     el.historyList.innerHTML = `<p class="view-sub">এখনও কোনো ইতিহাস নেই।</p>`;
     return;
   }
+
   history.forEach((h) => {
     const item = document.createElement("div");
     item.className = "history-item";
@@ -585,10 +609,13 @@ function renderHistory() {
       if (e.target.tagName === "BUTTON") return;
       openConversation(h);
     });
-    item.querySelector("button").addEventListener("click", () => {
-      const updated = loadHistory().filter((x) => x.id !== h.id);
-      localStorage.setItem(HISTORY_KEY, JSON.stringify(updated));
-      renderHistory();
+    item.querySelector("button").addEventListener("click", async () => {
+      try {
+        await remove(historyRef(h.id));
+        renderHistory();
+      } catch (err) {
+        toast("মুছতে সমস্যা হয়েছে।");
+      }
     });
     el.historyList.appendChild(item);
   });
@@ -606,10 +633,18 @@ function openConversation(h) {
   el.views.chat.style.display = "block";
 }
 
-el.clearHistoryBtn.addEventListener("click", () => {
-  localStorage.removeItem(HISTORY_KEY);
-  renderHistory();
-  toast("ইতিহাস মুছে ফেলা হয়েছে।");
+el.clearHistoryBtn.addEventListener("click", async () => {
+  if (!state.user) {
+    toast("প্রথমে সাইন-ইন করুন।");
+    return;
+  }
+  try {
+    await remove(historyRef());
+    renderHistory();
+    toast("সব ইতিহাস Firebase থেকে মুছে ফেলা হয়েছে।");
+  } catch (err) {
+    toast("মুছতে সমস্যা হয়েছে।");
+  }
 });
 
 // ---------------------------------------------------------------------
