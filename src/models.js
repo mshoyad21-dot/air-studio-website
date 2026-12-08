@@ -1,65 +1,57 @@
-// Curated OpenRouter Free Model Catalog & Smart Auto-Fallback Chains
+// Air Studio — Model catalog
+// Every id is an OpenRouter free-tier model slug. Grouped by category for the
+// frontend "Choose AI Model" selector, and flattened into an ordered
+// fallback chain the backend walks through on rate-limit / provider errors.
 
 export const MODEL_CATALOG = [
-  // Text & General Chat Models
-  { id: "google/gemma-4-31b-it:free", name: "Gemma 4 31B IT", category: "Text", badge: "Smart", desc: "শক্তিশালী সাধারণ চ্যাট ও বাংলা-ইংরেজি লেখালেখি" },
-  { id: "google/gemma-4-26b-a4b-it:free", name: "Gemma 4 26B A4B", category: "Text", badge: "Fast", desc: "দ্রুত ও ব্যালেন্সড উত্তর" },
-  { id: "baidu/ernie-5.5-flash-preview:free", name: "ERNIE 5.5 Flash", category: "Text", badge: "Flash", desc: "দ্রুতগতির চ্যাট ও সারসংক্ষেপ" },
-  { id: "inclusionai/ling-3.2-flash:free", name: "Ling 3.2 Flash", category: "Text", badge: "Speed", desc: "হালকা ও দ্রুত রেসপন্স" },
-  { id: "nvidia/nemotron-3-ultra-550b-a55b:free", name: "Nemotron 3 Ultra 550B", category: "Text", badge: "550B", desc: "বৃহৎ প্যারামিটারের গভীর বিশ্লেষণ" },
-  { id: "nvidia/nemotron-3.5-lightning:free", name: "Nemotron 3.5 Lightning", category: "Text", badge: "Lite", desc: "তাৎক্ষণিক প্রশ্নোত্তর" },
-  { id: "recursive/flint-v1.0:free", name: "Flint v1.0", category: "Text", badge: "Chat", desc: "দৈনন্দিন কথোপকথন ও ড্রাফটিং" },
-  { id: "particle-ai/particle-1:free", name: "Particle 1", category: "Text", badge: "Chat", desc: "সাধারণ এআই অ্যাসিস্ট্যান্ট" },
+  // ---- Text ----
+  { id: "inclusionai/ling-3.2-flash:free", label: "Ling 3.2 Flash", category: "text", icon: "💬", desc: "দ্রুত সাধারণ কথোপকথন" },
+  { id: "baidu/ernie-5.5-flash-preview:free", label: "ERNIE 5.5 Flash", category: "text", icon: "💬", desc: "Baidu-র সাধারণ উদ্দেশ্যের মডেল" },
+  { id: "recursive/flint-v1.0:free", label: "Flint v1.0", category: "text", icon: "💬", desc: "হালকা, দ্রুত টেক্সট মডেল" },
+  { id: "particle-ai/particle-1:free", label: "Particle-1", category: "text", icon: "💬", desc: "সংক্ষিপ্ত, সঠিক উত্তর" },
+  { id: "nvidia/nemotron-3.5-lightning:free", label: "Nemotron 3.5 Lightning", category: "text", icon: "💬", desc: "খুব দ্রুত রেসপন্স" },
+  { id: "google/gemma-4-26b-a4b-it:free", label: "Gemma 4 26B", category: "text", icon: "💬", desc: "Google-এর ভারসাম্যপূর্ণ মডেল" },
+  { id: "google/gemma-4-31b-it:free", label: "Gemma 4 31B", category: "text", icon: "💬", desc: "Google-এর বড় সংস্করণ" },
 
-  // Reasoning & Decision Models
-  { id: "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free", name: "Nemotron 3 Nano Reasoning", category: "Reasoning", badge: "Think", desc: "ধাপে ধাপে লজিক ও কোডিং বিশ্লেষণ" },
-  { id: "perplexity/pplx-decider-v1.3:free", name: "Perplexity Decider v1.3", category: "Decision", badge: "Logic", desc: "সিদ্ধান্ত গ্রহণ ও তুলনামূলক বিশ্লেষণ" },
-  { id: "perplexity/pplx-decider-flash-v1.3:free", name: "Perplexity Decider Flash", category: "Decision", badge: "Fast", desc: "দ্রুত ডিসিশন ও ফিল্টারিং" },
-  { id: "antdigital/lingdt-decision-fast-1.0:free", name: "LingDT Decision Fast", category: "Decision", badge: "Fast", desc: "তাৎক্ষণিক সিদ্ধান্ত ও শ্রেণিবিন্যাস" },
-  { id: "respan/span-01-lite:free", name: "Span 01 Lite", category: "Decision", badge: "Lite", desc: "হালকা ডিসিশন মডেল" },
+  // ---- Reasoning ----
+  { id: "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free", label: "Nemotron Nano Omni Reasoning", category: "reasoning", icon: "🧠", desc: "ধাপে ধাপে চিন্তা করে উত্তর দেয়" },
+  { id: "nvidia/nemotron-3-ultra-550b-a55b:free", label: "Nemotron 3 Ultra 550B", category: "reasoning", icon: "🧠", desc: "গভীর বিশ্লেষণের জন্য ভারী মডেল" },
 
-  // Creative & Specialized Models
-  { id: "recraft/recraft-v4.1-flash-v2:free", name: "Recraft v4.1 Flash", category: "Creative", badge: "Design", desc: "ডিজাইন ও ক্রিয়েটিভ আইডিয়া" },
-  { id: "heygen/heygen-voice-1-turbo:free", name: "HeyGen Voice 1 Turbo", category: "Voice", badge: "Audio", desc: "ভয়েস ও স্ক্রিপ্ট জেনারেশন" },
-  { id: "fish-audio/s2.1-pro-free:free", name: "Fish Audio S2.1 Pro", category: "Voice", badge: "Audio", desc: "অডিও ও স্পিচ অ্যাসিস্ট্যান্ট" }
+  // ---- Decision ----
+  { id: "respan/span-01-lite:free", label: "Span-01 Lite", category: "decision", icon: "⚖️", desc: "দ্রুত সিদ্ধান্ত গ্রহণ" },
+  { id: "perplexity/pplx-decider-v1.3:free", label: "PPLX Decider v1.3", category: "decision", icon: "⚖️", desc: "Perplexity-র সিদ্ধান্তদাতা মডেল" },
+  { id: "perplexity/pplx-decider-flash-v1.3:free", label: "PPLX Decider Flash", category: "decision", icon: "⚖️", desc: "দ্রুত সংস্করণ" },
+  { id: "antdigital/lingdt-decision-fast-1.0:free", label: "LingDT Decision Fast", category: "decision", icon: "⚖️", desc: "অতি দ্রুত সিদ্ধান্ত" },
+
+  // ---- Voice / Creative ----
+  { id: "heygen/heygen-voice-1-turbo:free", label: "HeyGen Voice-1 Turbo", category: "voice", icon: "🎙️", desc: "ভয়েস জেনারেশন (শীঘ্রই আসছে)" },
+  { id: "fish-audio/s2.1-pro-free:free", label: "Fish Audio S2.1 Pro", category: "voice", icon: "🎙️", desc: "ভয়েস জেনারেশন (শীঘ্রই আসছে)" },
+  { id: "recraft/recraft-v4.1-flash-v2:free", label: "Recraft v4.1 Flash", category: "voice", icon: "🎨", desc: "ইমেজ জেনারেশন (শীঘ্রই আসছে)" },
+
+  // ---- Embeddings / Rerank (utility, not shown in chat selector) ----
+  { id: "nvidia/nemotron-3-embed-1b:free", label: "Nemotron Embed 1B", category: "embedding", icon: "🧩", desc: "এমবেডিং মডেল" },
+  { id: "nvidia/nemotron-3.5-embed-8b:free", label: "Nemotron 3.5 Embed 8B", category: "embedding", icon: "🧩", desc: "এমবেডিং মডেল" },
+  { id: "nvidia/nemotron-3.5-embed-1b:free", label: "Nemotron 3.5 Embed 1B", category: "embedding", icon: "🧩", desc: "এমবেডিং মডেল" },
+  { id: "nvidia/nemotron-3.5-rerank-8b:free", label: "Nemotron 3.5 Rerank 8B", category: "rerank", icon: "📊", desc: "রিরank মডেল" }
 ];
 
-export const FALLBACK_CHAINS = {
-  Text: [
-    "google/gemma-4-31b-it:free",
-    "google/gemma-4-26b-a4b-it:free",
-    "baidu/ernie-5.5-flash-preview:free",
-    "inclusionai/ling-3.2-flash:free",
-    "nvidia/nemotron-3-ultra-550b-a55b:free",
-    "nvidia/nemotron-3.5-lightning:free",
-    "recursive/flint-v1.0:free",
-    "particle-ai/particle-1:free",
-    "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free"
-  ],
-  Reasoning: [
-    "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
-    "nvidia/nemotron-3-ultra-550b-a55b:free",
-    "google/gemma-4-31b-it:free",
-    "perplexity/pplx-decider-v1.3:free",
-    "google/gemma-4-26b-a4b-it:free"
-  ],
-  Decision: [
-    "perplexity/pplx-decider-v1.3:free",
-    "perplexity/pplx-decider-flash-v1.3:free",
-    "antdigital/lingdt-decision-fast-1.0:free",
-    "respan/span-01-lite:free",
-    "google/gemma-4-31b-it:free"
-  ]
-};
+// Categories that are valid chat/completion models. Embeddings and rerank
+// models don't answer chat completions, so they're excluded from the
+// selector and the fallback chain, but kept in the catalog for the
+// "View All" modal's info panel.
+const CHAT_CATEGORIES = new Set(["text", "reasoning", "decision"]);
 
-export function buildFallbackList(requestedModel) {
-  const meta = MODEL_CATALOG.find((m) => m.id === requestedModel);
-  const category = meta?.category;
-  const preferredChain = FALLBACK_CHAINS[category] || FALLBACK_CHAINS.Text;
-  const allChatIds = MODEL_CATALOG
-    .filter((m) => ["Text", "Reasoning", "Decision"].includes(m.category))
-    .map((m) => m.id);
+export const CHAT_MODELS = MODEL_CATALOG.filter((m) => CHAT_CATEGORIES.has(m.category));
 
-  const merged = [requestedModel, ...preferredChain, ...allChatIds];
-  return [...new Set(merged)];
+// Ordered fallback chain used by the backend. The user's requested model is
+// always tried first (moved to the front), then the rest of this chain in
+// order, skipping duplicates.
+export const FALLBACK_CHAIN = CHAT_MODELS.map((m) => m.id);
+
+export function buildAttemptOrder(requestedModel) {
+  const known = FALLBACK_CHAIN.includes(requestedModel);
+  const base = known ? FALLBACK_CHAIN : [requestedModel, ...FALLBACK_CHAIN];
+  const ordered = [requestedModel, ...base.filter((id) => id !== requestedModel)];
+  // de-dupe while preserving order
+  return [...new Set(ordered)];
 }
