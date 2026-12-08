@@ -1,10 +1,14 @@
 {
-  "name": "air-studio-website",
-  "version": "2.0.0",
+  "name": "air-studio",
+  "version": "1.0.0",
   "private": true,
-  "description": "Air Studio — Multi-Model AI Web Assistant (OpenRouter + Firebase Auth + Cloudflare Workers)",
+  "description": "Air Studio — AI Assistant on Cloudflare Workers with Firebase Auth and OpenRouter auto-fallback.",
   "scripts": {
     "dev": "wrangler dev",
-    "deploy": "wrangler deploy"
+    "deploy": "wrangler deploy",
+    "tail": "wrangler tail"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
   }
 }
