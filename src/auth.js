@@ -38,12 +38,6 @@ async function getFirebasePublicKeys() {
   return cachedJwks;
 }
 
-/**
- * Verifies a Firebase ID token's signature, audience, issuer and expiry.
- * @param {string} token - the raw Firebase ID token (JWT)
- * @param {string} projectId - the Firebase project id (JWT `aud` claim)
- * @returns {Promise<object>} the decoded, verified payload
- */
 export async function verifyFirebaseIdToken(token, projectId) {
   if (!token || typeof token !== "string") throw new Error("টোকেন পাওয়া যায়নি।");
 
