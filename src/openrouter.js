@@ -1,89 +1,103 @@
-// OpenRouter API Client with Automatic Rate-Limit & Error Fallback
+// Air Studio — OpenRouter chat completion with automatic fallback.
+// Tries the requested model first, then walks the fallback chain whenever
+// OpenRouter answers with a rate-limit or provider-side error code.
 
-import { buildFallbackList } from "./models.js";
+import { buildAttemptOrder } from "./models.js";
 
-async function callSingleModel(apiKey, model, messages, siteUrl, systemPrompt) {
-  const fullMessages = systemPrompt
-    ? [{ role: "system", content: systemPrompt }, ...messages]
-    : messages;
+const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
 
-  const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-    method: "POST",
-    headers: {
-      "Authorization": `Bearer ${apiKey}`,
-      "Content-Type": "application/json",
-      "HTTP-Referer": siteUrl || "https://airstudio.salmaakter979445.workers.dev",
-      "X-Title": "Air Studio AI Assistant"
-    },
-    body: JSON.stringify({
-      model,
-      messages: fullMessages,
-      temperature: 0.7,
-      max_tokens: 2048
-    })
-  });
-
-  const text = await res.text();
-  let parsed = null;
-  try {
-    parsed = JSON.parse(text);
-  } catch {
-    parsed = { error: { message: text } };
-  }
-
-  return { ok: res.ok, status: res.status, data: parsed };
-}
+// Status codes worth retrying with the next model in line.
+const RETRYABLE_STATUS = new Set([402, 404, 408, 429, 500, 502, 503, 504]);
 
 export async function generateWithFallback({
   apiKey,
   requestedModel,
   messages,
-  autoFallback = true,
+  autoFallback,
   siteUrl,
   systemPrompt
 }) {
-  const startedAt = Date.now();
-  const candidates = autoFallback ? buildFallbackList(requestedModel) : [requestedModel];
+  const attemptOrder = autoFallback ? buildAttemptOrder(requestedModel) : [requestedModel];
   const errors = [];
+  const started = Date.now();
 
-  for (let i = 0; i < candidates.length; i++) {
-    const currentModel = candidates[i];
-    const result = await callSingleModel(apiKey, currentModel, messages, siteUrl, systemPrompt);
+  const finalMessages = systemPrompt
+    ? [{ role: "system", content: systemPrompt }, ...messages]
+    : messages;
 
-    const content = result.data?.choices?.[0]?.message?.content;
-    if (result.ok && content) {
+  for (let i = 0; i < attemptOrder.length; i++) {
+    const model = attemptOrder[i];
+    try {
+      const res = await fetch(OPENROUTER_URL, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+          "Content-Type": "application/json",
+          "HTTP-Referer": siteUrl || "https://air-studio.app",
+          "X-Title": "Air Studio"
+        },
+        body: JSON.stringify({
+          model,
+          messages: finalMessages,
+          temperature: 0.7
+        })
+      });
+
+      if (!res.ok) {
+        const text = await res.text().catch(() => "");
+        errors.push({ model, status: res.status, detail: text.slice(0, 300) });
+
+        if (RETRYABLE_STATUS.has(res.status) && i < attemptOrder.length - 1) {
+          continue; // try the next model in the chain
+        }
+
+        return {
+          ok: false,
+          status: res.status >= 400 && res.status < 600 ? res.status : 502,
+          error: "সব AI মডেল এই মুহূর্তে ব্যস্ত বা অনুপলব্ধ। একটু পরে আবার চেষ্টা করুন।",
+          errors
+        };
+      }
+
+      const data = await res.json();
+      const reply = data?.choices?.[0]?.message?.content ?? "";
+
+      if (!reply) {
+        errors.push({ model, status: 200, detail: "empty response" });
+        if (i < attemptOrder.length - 1) continue;
+        return {
+          ok: false,
+          status: 502,
+          error: "AI থেকে কোনো উত্তর পাওয়া যায়নি।",
+          errors
+        };
+      }
+
       return {
         ok: true,
-        reply: content,
-        usedModel: currentModel,
-        switchedFrom: currentModel !== requestedModel ? requestedModel : null,
-        attempts: i + 1,
-        latencyMs: Date.now() - startedAt
+        reply,
+        usedModel: model,
+        switchedFrom: model !== requestedModel ? requestedModel : null,
+        attempts: errors.length + 1,
+        latencyMs: Date.now() - started
       };
-    }
-
-    const errMsg = result.data?.error?.message || `HTTP ${result.status}`;
-    errors.push({ model: currentModel, status: result.status, message: errMsg });
-
-    if (!autoFallback) {
-      return {
-        ok: false,
-        status: result.status || 502,
-        error: `মডেলটি কাজ করছে না (${errMsg})।`,
-        errors
-      };
-    }
-
-    const retryable = [402, 404, 408, 429, 500, 502, 503, 504].includes(result.status);
-    if (!retryable) {
-      break;
+    } catch (networkErr) {
+      errors.push({ model, status: 0, detail: networkErr.message });
+      if (i === attemptOrder.length - 1) {
+        return {
+          ok: false,
+          status: 502,
+          error: "নেটওয়ার্ক সমস্যার কারণে AI-তে পৌঁছানো যায়নি।",
+          errors
+        };
+      }
     }
   }
 
   return {
     ok: false,
-    status: 503,
-    error: "সবগুলো ফ্রি মডেলেই এই মুহূর্তে লিমিট বা সমস্যা দেখা যাচ্ছে। কিছুক্ষণ পর আবার চেষ্টা করুন।",
+    status: 502,
+    error: "কোনো মডেল থেকেই উত্তর পাওয়া যায়নি।",
     errors
   };
 }
