@@ -1,12 +1,7 @@
 // Air Studio — OpenRouter chat completion with automatic fallback.
-// Tries the requested model first, then walks the fallback chain whenever
-// OpenRouter answers with a rate-limit or provider-side error code.
-
 import { buildAttemptOrder } from "./models.js";
 
 const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
-
-// Status codes worth retrying with the next model in line.
 const RETRYABLE_STATUS = new Set([402, 404, 408, 429, 500, 502, 503, 504]);
 
 export async function generateWithFallback({
@@ -36,20 +31,14 @@ export async function generateWithFallback({
           "HTTP-Referer": siteUrl || "https://air-studio.app",
           "X-Title": "Air Studio"
         },
-        body: JSON.stringify({
-          model,
-          messages: finalMessages,
-          temperature: 0.7
-        })
+        body: JSON.stringify({ model, messages: finalMessages, temperature: 0.7 })
       });
 
       if (!res.ok) {
         const text = await res.text().catch(() => "");
         errors.push({ model, status: res.status, detail: text.slice(0, 300) });
 
-        if (RETRYABLE_STATUS.has(res.status) && i < attemptOrder.length - 1) {
-          continue; // try the next model in the chain
-        }
+        if (RETRYABLE_STATUS.has(res.status) && i < attemptOrder.length - 1) continue;
 
         return {
           ok: false,
@@ -65,12 +54,7 @@ export async function generateWithFallback({
       if (!reply) {
         errors.push({ model, status: 200, detail: "empty response" });
         if (i < attemptOrder.length - 1) continue;
-        return {
-          ok: false,
-          status: 502,
-          error: "AI থেকে কোনো উত্তর পাওয়া যায়নি।",
-          errors
-        };
+        return { ok: false, status: 502, error: "AI থেকে কোনো উত্তর পাওয়া যায়নি।", errors };
       }
 
       return {
@@ -84,20 +68,10 @@ export async function generateWithFallback({
     } catch (networkErr) {
       errors.push({ model, status: 0, detail: networkErr.message });
       if (i === attemptOrder.length - 1) {
-        return {
-          ok: false,
-          status: 502,
-          error: "নেটওয়ার্ক সমস্যার কারণে AI-তে পৌঁছানো যায়নি।",
-          errors
-        };
+        return { ok: false, status: 502, error: "নেটওয়ার্ক সমস্যার কারণে AI-তে পৌঁছানো যায়নি।", errors };
       }
     }
   }
 
-  return {
-    ok: false,
-    status: 502,
-    error: "কোনো মডেল থেকেই উত্তর পাওয়া যায়নি।",
-    errors
-  };
+  return { ok: false, status: 502, error: "কোনো মডেল থেকেই উত্তর পাওয়া যায়নি।", errors };
 }
