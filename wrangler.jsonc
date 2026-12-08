@@ -1,7 +1,6 @@
 {
-  // Air Studio — Cloudflare Worker configuration
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "air-studio",
+  "name": "air-studio-website",
   "main": "src/index.js",
   "compatibility_date": "2026-12-01",
   "assets": {
@@ -14,6 +13,6 @@
   "vars": {
     "FIREBASE_PROJECT_ID": "air-studio-website"
   }
-  // Secret (set this with `wrangler secret put OPENROUTER_API_KEY` — never commit the real key):
-  //   OPENROUTER_API_KEY   -> your OpenRouter API key
+  // Secret (wrangler secret put OPENROUTER_API_KEY দিয়ে সেট করবেন, এখানে লিখবেন না):
+  //   OPENROUTER_API_KEY
 }
