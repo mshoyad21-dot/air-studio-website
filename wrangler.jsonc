@@ -1,10 +1,19 @@
 {
+  // Air Studio — Cloudflare Worker configuration
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "airstudio",
+  "name": "air-studio",
   "main": "src/index.js",
-  "compatibility_date": "2026-05-03",
+  "compatibility_date": "2026-12-01",
   "assets": {
     "directory": "./public",
     "binding": "ASSETS"
+  },
+  "observability": {
+    "enabled": true
+  },
+  "vars": {
+    "FIREBASE_PROJECT_ID": "air-studio-website"
   }
+  // Secret (set this with `wrangler secret put OPENROUTER_API_KEY` — never commit the real key):
+  //   OPENROUTER_API_KEY   -> your OpenRouter API key
 }
