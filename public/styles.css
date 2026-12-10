@@ -179,6 +179,7 @@ html, body {
   width: 38px; height: 38px; border-radius: 50%; font-size: 15px; cursor: pointer;
   flex-shrink: 0;
 }
+.ask-send.stop-mode { background: var(--danger); animation: pulse 1.2s infinite; }
 .attachment-chip {
   display: inline-flex; align-items: center; gap: 8px;
   background: var(--bubble-ai); border: 1px solid var(--glass-border);
@@ -237,7 +238,33 @@ html, body {
 .bubble-row.user .bubble { background: var(--bubble-user); color: #fff; border-bottom-right-radius: 4px; }
 .bubble-row.ai .bubble { background: var(--bubble-ai); border: 1px solid var(--glass-border); border-bottom-left-radius: 4px; backdrop-filter: blur(10px); }
 .bubble code { background: rgba(0,0,0,0.12); padding: 1px 5px; border-radius: 4px; font-size: 12.5px; }
-.bubble pre { background: rgba(0,0,0,0.12); padding: 10px; border-radius: 10px; overflow-x: auto; }
+.bubble pre { position: relative; background: #0d1117; padding: 14px; padding-top: 30px; border-radius: 10px; overflow-x: auto; }
+.bubble pre code { background: none; padding: 0; color: #e6edf3; }
+.bubble p { margin: 0 0 8px; }
+.bubble p:last-child { margin-bottom: 0; }
+.bubble ul, .bubble ol { margin: 0 0 8px; padding-left: 20px; }
+.bubble table { border-collapse: collapse; margin: 8px 0; font-size: 12.5px; }
+.bubble th, .bubble td { border: 1px solid var(--glass-border); padding: 4px 8px; }
+.bubble h1, .bubble h2, .bubble h3 { font-size: 15px; margin: 10px 0 6px; }
+.bubble blockquote { border-left: 3px solid var(--accent); margin: 6px 0; padding: 2px 10px; color: var(--text-sub); }
+.copy-btn {
+  position: absolute; top: 6px; right: 6px; border: none; cursor: pointer;
+  background: rgba(255,255,255,0.12); color: #e6edf3; font-size: 10px; font-weight: 700;
+  padding: 3px 9px; border-radius: 6px;
+}
+.copy-btn:hover { background: rgba(255,255,255,0.22); }
+.stream-cursor { display: inline-block; width: 7px; height: 14px; background: var(--accent); margin-left: 2px; vertical-align: middle; animation: blinkCursor 0.9s infinite; }
+@keyframes blinkCursor { 0%,100%{opacity:1} 50%{opacity:0} }
+
+.bubble-actions { display: flex; gap: 6px; margin-top: 6px; }
+.bubble-action-btn {
+  border: none; background: rgba(120,100,255,0.12); color: var(--accent);
+  font-size: 10.5px; font-weight: 700; padding: 4px 10px; border-radius: 999px; cursor: pointer;
+}
+.bubble-action-btn:hover { background: rgba(120,100,255,0.22); }
+.edit-box { width: 100%; border-radius: 12px; border: 1.5px solid var(--accent); background: rgba(255,255,255,0.6); padding: 8px 10px; font-size: 14px; color: var(--text-main); font-family: inherit; resize: vertical; min-height: 44px; }
+[data-theme="dark"] .edit-box { background: rgba(255,255,255,0.08); }
+.image-attachment-preview { max-width: 160px; border-radius: 10px; margin-top: 6px; display: block; }
 .switched-badge {
   display: inline-flex; align-items: center; gap: 4px; font-size: 10px; font-weight: 700;
   background: rgba(255,176,32,0.2); color: #b57700; padding: 3px 8px; border-radius: 999px; margin-top: 6px;
@@ -254,8 +281,17 @@ html, body {
 }
 .history-item { display: flex; justify-content: space-between; align-items: center; cursor: pointer; background: var(--glass-bg); border: 1px solid var(--glass-border); }
 .history-item .h-meta { font-size: 11px; color: var(--text-sub); }
-.history-item .h-title { font-size: 13px; font-weight: 600; max-width: 230px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.history-item .h-title { font-size: 13px; font-weight: 600; max-width: 190px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.history-item .h-actions { display: flex; gap: 4px; flex-shrink: 0; }
 .history-item button { border: none; background: none; color: var(--danger); font-size: 14px; cursor: pointer; }
+.history-item .rename-btn { color: var(--accent); }
+.history-item.pinned { border-color: var(--accent); background: rgba(120,100,255,0.08); }
+#historySearchInput { margin-bottom: 10px; width: 100%; box-sizing: border-box; }
+.history-item .rename-input {
+  font-size: 13px; font-weight: 600; border: 1px solid var(--accent); border-radius: 8px;
+  padding: 3px 8px; background: rgba(255,255,255,0.6); color: var(--text-main); max-width: 190px;
+}
+[data-theme="dark"] .history-item .rename-input { background: rgba(255,255,255,0.08); }
 
 .tools-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .tool-card {
