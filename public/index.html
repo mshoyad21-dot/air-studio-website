@@ -7,6 +7,7 @@
 <meta name="theme-color" content="#6a5cf5">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%236a5cf5'/%3E%3Ctext x='32' y='42' font-size='28' text-anchor='middle' fill='white' font-family='sans-serif'%3E✦%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" id="hljsTheme">
 </head>
 <body data-theme="light">
 
@@ -71,10 +72,10 @@
 
       <form class="ask-bar glass" id="askForm">
         <button type="button" class="ask-icon" id="attachBtn" title="ফাইল যুক্ত করুন">📎</button>
-        <input type="file" id="fileInput" accept=".txt,.md,.json,.csv,.js,.py" hidden>
+        <input type="file" id="fileInput" accept=".txt,.md,.json,.csv,.js,.py,.pdf,.png,.jpg,.jpeg,.webp" hidden>
         <input type="text" id="askInput" placeholder="Ask anything..." autocomplete="off">
         <button type="button" class="ask-icon" id="micBtn" title="ভয়েস ইনপুট">🎙️</button>
-        <button type="submit" class="ask-send" title="পাঠান">➤</button>
+        <button type="submit" class="ask-send" id="askSendBtn" title="পাঠান">➤</button>
       </form>
       <div class="attachment-chip" id="attachmentChip" style="display:none;"></div>
 
@@ -118,6 +119,7 @@
     <!-- ---------- HISTORY VIEW ---------- -->
     <section class="view" id="view-history" style="display:none;">
       <h2 class="view-title">History</h2>
+      <input type="text" id="historySearchInput" class="modal-search" placeholder="🔍 ইতিহাসে খুঁজুন...">
       <div class="history-list" id="historyList"></div>
       <button class="danger-btn" id="clearHistoryBtn">সব ইতিহাস মুছুন</button>
     </section>
@@ -148,6 +150,18 @@
             <span class="switch"></span>
           </label>
         </div>
+        <div class="settings-item">
+          <span>🔊 Voice Output (TTS)</span>
+          <label class="switch-row">
+            <input type="checkbox" id="ttsToggle" checked>
+            <span class="switch"></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="settings-card glass">
+        <div class="settings-item"><span>বর্তমান চ্যাট এক্সপোর্ট করুন</span></div>
+        <button class="danger-btn" id="exportCurrentChatBtn">⬇️ Export Current Chat (.md)</button>
       </div>
 
       <div class="settings-card glass">
@@ -186,6 +200,17 @@
 
 <!-- ===================== TOAST ===================== -->
 <div class="toast" id="toast"></div>
+
+<!-- Markdown, sanitizing, syntax-highlighting and PDF-reading libraries -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/9.1.6/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.6/purify.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+  if (window.pdfjsLib) {
+    pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  }
+</script>
 
 <!-- Firebase SDK (modular, CDN) -->
 <script type="module" src="app.js"></script>
