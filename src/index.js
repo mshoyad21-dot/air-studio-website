@@ -4,7 +4,7 @@
 
 import { verifyFirebaseIdToken } from "./auth.js";
 import { CHAT_MODELS, MODEL_CATALOG } from "./models.js";
-import { generateWithFallback } from "./openrouter.js";
+import { streamWithFallback } from "./openrouter.js";
 
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
@@ -27,6 +27,7 @@ export default {
       return new Response(null, { status: 204, headers: CORS_HEADERS });
     }
 
+    // --- Health check ---
     if (url.pathname === "/api/health" && request.method === "GET") {
       return json({
         status: "ok",
@@ -36,10 +37,12 @@ export default {
       });
     }
 
+    // --- Model catalog ---
     if (url.pathname === "/api/models" && request.method === "GET") {
       return json({ chatModels: CHAT_MODELS, allModels: MODEL_CATALOG });
     }
 
+    // --- Chat completion (requires a valid Firebase ID token) ---
     if (url.pathname === "/api/chat" && request.method === "POST") {
       try {
         const authHeader = request.headers.get("Authorization") || "";
@@ -49,6 +52,9 @@ export default {
           return json({ error: "দয়া করে প্রথমে Google দিয়ে সাইন-ইন করুন।" }, 401);
         }
 
+        // Falls back to this project's id if the dashboard deploy didn't pick
+        // up wrangler.jsonc's "vars" (e.g. when pasted via the web Quick Edit
+        // editor instead of `wrangler deploy`).
         const projectId = env.FIREBASE_PROJECT_ID || "air-studio-website";
 
         let user;
@@ -78,7 +84,7 @@ export default {
           return json({ error: "মেসেজ খালি হতে পারে না।" }, 400);
         }
 
-        const result = await generateWithFallback({
+        const result = await streamWithFallback({
           apiKey: env.OPENROUTER_API_KEY,
           requestedModel,
           messages,
@@ -91,13 +97,19 @@ export default {
           return json({ error: result.error, errors: result.errors }, result.status);
         }
 
-        return json({
-          reply: result.reply,
-          usedModel: result.usedModel,
-          switchedFrom: result.switchedFrom,
-          attempts: result.attempts,
-          latencyMs: result.latencyMs,
-          userEmail: user.email || null
+        // Stream OpenRouter's SSE body straight through. The winning model id
+        // and whether a fallback switch happened ride along as headers, since
+        // the body itself is a raw token stream, not JSON.
+        return new Response(result.body, {
+          status: 200,
+          headers: {
+            ...CORS_HEADERS,
+            "Content-Type": "text/event-stream; charset=utf-8",
+            "Cache-Control": "no-cache",
+            "X-Used-Model": result.usedModel,
+            "X-Switched-From": result.switchedFrom || "",
+            "Access-Control-Expose-Headers": "X-Used-Model, X-Switched-From"
+          }
         });
       } catch (err) {
         return json({ error: "সার্ভারে একটি অপ্রত্যাশিত এরর ঘটেছে।", detail: err.message }, 500);
